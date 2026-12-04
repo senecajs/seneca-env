@@ -3,8 +3,9 @@
 How to write tests for plugins and services whose configuration comes
 from `@seneca/env`: supplying values without touching the real
 environment, using seneca-msg-test, and testing misconfiguration. The
-examples use Jest, as this repository does; any test runner works the
-same way.
+examples use the Node.js test runner (`node:test`) with
+`node:assert/strict`, as this repository does; any test runner works
+the same way.
 
 ## Supply values with the `process.env` option
 
@@ -13,6 +14,8 @@ variables with the same name still win, so use names that are unlikely
 to exist in the environment of a CI machine:
 
 ```js
+const { test } = require('node:test')
+const assert = require('node:assert/strict')
 const Seneca = require('seneca')
 const Env = require('@seneca/env')
 
@@ -25,7 +28,7 @@ test('price', async () => {
     .use(shop, { unit: '$SHOP_TEST_UNIT' })
 
   await seneca.ready()
-  expect(await seneca.post('role:shop,cmd:price,quantity:4')).toEqual({ total: 10 })
+  assert.deepEqual(await seneca.post('role:shop,cmd:price,quantity:4'), { total: 10 })
   await seneca.close()
 })
 ```
@@ -99,6 +102,8 @@ the plugin definition directly on a minimal instance stub, as the
 plugin's own tests do:
 
 ```js
+const { test } = require('node:test')
+const assert = require('node:assert/strict')
 const Seneca = require('seneca')
 const Env = require('@seneca/env')
 
@@ -110,8 +115,9 @@ function define(options) {
 }
 
 test('missing variable', () => {
-  expect(() => define({ var: { SHOP_TEST_NAME: String } }))
-    .toThrow('Validation failed for property "SHOP_TEST_NAME" because the property is missing.')
+  assert.throws(() => define({ var: { SHOP_TEST_NAME: String } }), {
+    message: /Validation failed for property "SHOP_TEST_NAME" because the property is missing\./,
+  })
 })
 ```
 

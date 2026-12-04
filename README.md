@@ -111,14 +111,20 @@ touch.
 
 ### Running tests
 
-The tests run with Jest on Node.js 24 or later against Seneca 4
-(`seneca@^4.0.0`, a development dependency):
+The tests run on the Node.js test runner (`node:test`) with
+`node:assert/strict`, on Node.js 24 or later (`.nvmrc` selects 24),
+against Seneca 4 (`seneca@^4.0.0`, a development dependency):
 
 ```sh
 npm install
 npm run build
 npm test
 ```
+
+The tests are TypeScript. `npm test` compiles them with `src/` into
+`dist-test/` with `tsc -p test`, runs them and prints a coverage report
+of `src/`. Run the tests whose names match a pattern with
+`TEST_PATTERN='injectVars' npm run test-some`.
 
 `npm run maintain` runs the repository hygiene checks of
 `@seneca/maintain`.
