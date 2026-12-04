@@ -50,3 +50,17 @@ git history.
 * Documentation reorganized under `docs/` following the Diátaxis
   structure (tutorial, how-to guides, reference, explanation) with a
   runnable example; the README is a landing page.
+* Tests run on the Node.js test runner (`node:test`) with
+  `node:assert/strict` instead of jest 29. The tests stay in
+  TypeScript: `npm test` compiles them with `src/` into `dist-test/`
+  (`tsc -p test`, ignored by git) and runs them. The 11 tests are the
+  same. `toEqual` is `equal` or `deepEqual`, `toMatchObject` is
+  `partialDeepStrictEqual` (with a length check where it compared an
+  array), `toThrow` matches the error message, and the console spies
+  use `mock.method`. `npm test` prints a coverage report of `src/`, as
+  jest did, with no threshold. jest, `@types/jest`, esbuild,
+  esbuild-jest, `jest.config.js` and the `test-watch` script are
+  removed. `@types/node` `^24.0.0` is a declared development
+  dependency, since `npm run build` needs it and jest no longer brings
+  it in. The testing how-to uses `node:test` in its examples. The
+  repository has an `.nvmrc` that selects Node.js 24.
